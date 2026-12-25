@@ -1,6 +1,6 @@
-// 하루 공주·티니핑 마법학교 오프라인 캐시 v1.2 (cache-first)
-const CACHE='haru-magic-school-v1.2-offline4';
-const ASSETS=["./", "index.html", "manifest.webmanifest", "icon.svg", "parts/part-00.txt?v=1.2", "parts/part-01.txt?v=1.2", "parts/part-02.txt?v=1.2"];
+// 하루 공주·티니핑 마법학교 오프라인 캐시 v1.3 (cache-first)
+const CACHE='haru-magic-school-v1.3-offline4';
+const ASSETS=["./", "index.html", "manifest.webmanifest", "icon.svg", "parts/part-00.txt?v=1.3", "parts/part-01.txt?v=1.3", "parts/part-02.txt?v=1.3"];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);for(const a of ASSETS){let ok=false;for(let t=0;t<4&&!ok;t++){try{await c.add(new Request(a,{cache:'reload'}));ok=true}catch(err){await new Promise(r=>setTimeout(r,700))}}if(!ok)throw new Error('precache '+a)}await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith((async()=>{const hit=await caches.match(e.request,{ignoreSearch:true});if(hit){fetch(e.request).then(r=>{if(r&&r.ok)caches.open(CACHE).then(c=>c.put(e.request,r))}).catch(()=>{});return hit}try{const r=await fetch(e.request);if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r}catch(err){return (await caches.match('index.html',{ignoreSearch:true}))||Response.error()}})())});
